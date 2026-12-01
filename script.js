@@ -151,7 +151,7 @@ projects.push({
   date: "EN DÉVELOPPEMENT",
   description: "Une archive de la Formule 1, de ses premières saisons jusqu'en 2000.",
   lead: "Un site consacré aux différentes années de Formule 1, avec les informations sur les pilotes, les écuries et les calendriers.",
-  projectMeta: "<div class=\"sheet-tags\"><span>FORMULE 1</span><span>HISTOIRE</span><span>1950—2000</span><span>EN DÉVELOPPEMENT</span></div>",
+  projectMeta: "<div class=\"sheet-tools\"><div class=\"sheet-tool\"><img src=\"assets/textures/icons/html.svg\" alt=\"Icône HTML\"><span>HTML</span></div><div class=\"sheet-tool\"><span class=\"sheet-tool-icon\" aria-hidden=\"true\">CSS</span><span>CSS</span></div><div class=\"sheet-tool\"><img src=\"assets/textures/icons/javascript.svg\" alt=\"Icône JavaScript\"><span>JAVASCRIPT</span></div></div><div class=\"sheet-tags\"><span>FORMULE 1</span><span>HISTOIRE</span><span>1950—2000</span><span>EN DÉVELOPPEMENT</span></div>",
   content: "<h3>Une archive saison par saison</h3><p>Le site rassemble les informations des saisons de Formule 1, notamment les pilotes, les écuries et les calendriers. Le contenu est actuellement complété jusqu'à l'année 2000.</p><h3>Un projet en cours</h3><p>L'archive continue de s'enrichir au fil du développement.</p><h3>Explorer le site</h3><p><a class=\"project-external-link\" href=\"https://mateo-llr.github.io/F1/\" target=\"_blank\" rel=\"noopener noreferrer\">VISITER LE SITE F1 <span aria-hidden=\"true\">↗</span></a></p>"
 });
 projects[6].screenTheme = {
@@ -173,9 +173,15 @@ projects.push({
   date: "JEU EN LIGNE",
   description: "Un FPS en ligne en salons privés, chacun pour soi ou en équipes, avec plusieurs armes au choix.",
   lead: "Un FPS dans le navigateur : on crée un salon, on partage le code, et la partie démarre rapidement.",
-  projectMeta: "<div class=\"sheet-tags\"><span>EN LIGNE</span><span>MULTIJOUEUR</span><span>FPS</span><span>ÉQUIPES</span></div>",
-  content: "<h3>Un salon, un code</h3><p>Un joueur crée un salon privé et partage son code : les autres le rejoignent et la partie se lance depuis le navigateur. De 2 à 16 joueurs.</p><h3>Des modes pour tous les goûts</h3><p>Combat classique, capture du drapeau, bombe à se passer au couteau ou couronne à garder : chacun pour soi ou par équipes.</p><h3>Un arsenal à choisir</h3><p>Fusil d'assaut, fusil à pompe ou sniper : l'hôte peut garder toutes les armes ou n'en autoriser qu'une seule. Le jeu se joue à la souris et au clavier, ou à la manette.</p><h3>Des règles réglables</h3><p>Avant de lancer la partie, l'hôte règle la durée, le nombre d'éliminations pour gagner, le temps de capture ou encore la taille de la zone.</p><h3>Jouer à FPS Shooter</h3><p><a class=\"project-external-link\" href=\"https://mateo-llr.github.io/FPS-Shooter/\" target=\"_blank\" rel=\"noopener noreferrer\">JOUER À FPS SHOOTER <span aria-hidden=\"true\">↗</span></a></p>"
+  projectMeta: "<div class=\"sheet-tools\"><div class=\"sheet-tool\"><img src=\"assets/textures/icons/html.svg\" alt=\"Icône HTML\"><span>HTML</span></div><div class=\"sheet-tool\"><span class=\"sheet-tool-icon\" aria-hidden=\"true\">CSS</span><span>CSS</span></div><div class=\"sheet-tool\"><img src=\"assets/textures/icons/javascript.svg\" alt=\"Icône JavaScript\"><span>JAVASCRIPT</span></div></div><div class=\"sheet-tags\"><span>EN LIGNE</span><span>MULTIJOUEUR</span><span>FPS</span><span>ÉQUIPES</span></div>",
+  content: "<h3>Un salon, un code</h3><p>Un joueur crée un salon privé et partage son code : les autres le rejoignent et la partie se lance depuis le navigateur. De 2 à 16 joueurs.</p><h3>Des modes pour tous les goûts</h3><p>Combat classique, capture du drapeau, bombe à se passer au couteau ou couronne à garder : chacun pour soi ou par équipes.</p><h3>Un arsenal à choisir</h3><p>Fusil d'assaut, fusil à pompe ou sniper : l'hôte peut garder toutes les armes ou n'en autoriser qu'une seule. Le jeu se joue à la souris et au clavier, ou à la manette.</p><h3>Jouer à FPS Shooter</h3><p><a class=\"project-external-link\" href=\"https://mateo-llr.github.io/FPS-Shooter/\" target=\"_blank\" rel=\"noopener noreferrer\">JOUER À FPS SHOOTER <span aria-hidden=\"true\">↗</span></a></p><div class=\"sheet-gallery-block\"><h3>Images du projet</h3><div class=\"sheet-gallery\"><img src=\"assets/projects/fps_shooter/fps_shooter1.png\" alt=\"Capture du jeu FPS Shooter\"><img src=\"assets/projects/fps_shooter/fps_shooter2.png\" alt=\"Partie multijoueur de FPS Shooter\"><img src=\"assets/projects/fps_shooter/fps_shooter3.png\" alt=\"Interface de jeu de FPS Shooter\"><img src=\"assets/projects/fps_shooter/fps_shooter4.png\" alt=\"Arène de FPS Shooter\"></div></div>"
 });
+projects[7].galleryImages = [
+  { src: "assets/projects/fps_shooter/fps_shooter1.png", alt: "Capture du jeu FPS Shooter" },
+  { src: "assets/projects/fps_shooter/fps_shooter2.png", alt: "Partie multijoueur de FPS Shooter" },
+  { src: "assets/projects/fps_shooter/fps_shooter3.png", alt: "Interface de jeu de FPS Shooter" },
+  { src: "assets/projects/fps_shooter/fps_shooter4.png", alt: "Arène de FPS Shooter" }
+];
 projects[7].screenTheme = {
   background: "#14191d",
   grid: "rgba(255, 178, 46, .13)",
@@ -661,7 +667,7 @@ async function scheduleThreeSceneInitialization() {
     })));
 
     await terminalTyping;
-    startupLoader.querySelector("strong").textContent = "Compilation de la scène WebGL";
+    startupLoader.querySelector("strong").textContent = "Compilation de la scene WebGL";
     startupLoaderBar.style.width = "78%";
     startupLoaderProgress.textContent = "Chargement 78 %";
     await roomScene.ready;
