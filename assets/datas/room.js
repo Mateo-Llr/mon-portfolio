@@ -379,7 +379,8 @@ export function createRoomScene(container, projects = [], options = {}) {
   const CAMERA_FOV = 45;
   const CAMERA_REFERENCE_ASPECT = 16 / 9;
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setClearColor(0x202823, 1); // même couleur que .room-model : identique à l'ancien canvas transparent
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // Détection "appareil faible" + possibilité de forcer : ajouter ?quality=high (ou low) à l'URL.
   const qualityOverride = new URLSearchParams(window.location.search).get("quality");
@@ -2210,7 +2211,13 @@ export function createRoomScene(container, projects = [], options = {}) {
           [10.42, 0.34, -4.08],
           [11.18, 0.34, -4.08],
           [10.42, 1.21, -4.08],
-          [11.18, 1.21, -4.08]
+          [11.18, 1.21, -4.08],
+          // Cassettes 5 à 7 : même repli qu'avant (dernier emplacement), leurs positions réelles viennent de positions.json.
+          [11.18, 1.21, -4.08],
+          [11.18, 1.21, -4.08],
+          [11.18, 1.21, -4.08],
+          // Cassette 8 (FPS Shooter) : posée sur la pile. À ajuster avec « ÉDITER LA PIÈCE » > Cassette 8 si besoin.
+          [10.8, 2.08, -4.08]
         ];
         const cassetteRotations = [-0.04, 0.04, -0.03, 0.03];
         projects.forEach((project, index) => {
@@ -2922,6 +2929,61 @@ export function createRoomScene(container, projects = [], options = {}) {
   // Fiche projet ouverte : la scène est assombrie derrière, 30 fps suffisent.
   let desktopHiddenSince = null;
   let lastThrottledRenderTime = 0;
+
+  // --- Plafond à 60 i/s ---------------------------------------------------------------------------
+  // Sur un écran 120/144 Hz la scène était rendue 2 à 2,4 fois plus souvent que nécessaire : c'est
+  // du GPU gaspillé (chauffe, throttling, lag sur petite machine) sans gain visible. Sur un écran
+  // 60 Hz (ou 75/90 Hz) cela ne change rien : la tolérance est calculée sur la fréquence réelle du
+  // navigateur. Ajouter ?fpscap=off à l'URL désactive ce plafond.
+  const frameCapEnabled = new URLSearchParams(window.location.search).get("fpscap") !== "off";
+  const FRAME_CAP_INTERVAL = 1000 / 60;
+  let rafInterval = 1000 / 60;
+  let lastRafTime = 0;
+
+  // --- Résolution adaptative ------------------------------------------------------------------------
+  // Ne s'active QUE si la machine tient moins de ~36 i/s en continu (après le chargement) : la
+  // résolution interne baisse alors d'un cran (100 % -> 85 % -> 72 %). Sur une machine qui suit,
+  // rien ne change. Ajouter ?adaptive=off à l'URL la désactive.
+  const baseRenderPixelRatio = Math.min(window.devicePixelRatio, qualityProfile.pixelRatio);
+  const adaptive = {
+    enabled: new URLSearchParams(window.location.search).get("adaptive") !== "off",
+    levels: [1, 0.85, 0.72],
+    level: 0,
+    frames: 0,
+    sum: 0,
+    last: 0,
+    quietUntil: 0
+  };
+  function updateAdaptiveResolution(time, throttled) {
+    const atLowestLevel = adaptive.level >= adaptive.levels.length - 1;
+    if (!adaptive.quietUntil) adaptive.quietUntil = time + 5000; // laisse passer le chargement / la compilation
+    if (throttled || atLowestLevel || document.hidden || time < adaptive.quietUntil) {
+      adaptive.last = 0;
+      adaptive.frames = 0;
+      adaptive.sum = 0;
+      return;
+    }
+    if (adaptive.last) {
+      const delta = time - adaptive.last;
+      if (delta < 500) { // un très long arrêt (onglet en arrière-plan, etc.) n'est pas représentatif
+        adaptive.sum += Math.min(delta, 100);
+        adaptive.frames += 1;
+      }
+    }
+    adaptive.last = time;
+    if (adaptive.frames < 90) return;
+    const average = adaptive.sum / adaptive.frames;
+    adaptive.frames = 0;
+    adaptive.sum = 0;
+    if (average <= 28) return;
+    adaptive.level += 1;
+    adaptive.quietUntil = time + 4000; // temps de se stabiliser avant de réévaluer
+    adaptive.last = 0;
+    renderer.setPixelRatio(baseRenderPixelRatio * adaptive.levels[adaptive.level]);
+    resize();
+    console.info(`[room] résolution adaptative : ${Math.round(adaptive.levels[adaptive.level] * 100)} % (moyenne ${average.toFixed(1)} ms/image)`);
+  }
+
   function render(time) {
     const bodyClasses = document.body.classList;
     if (bodyClasses.contains("is-desktop-mode")) {
@@ -2933,11 +2995,19 @@ export function createRoomScene(container, projects = [], options = {}) {
       }
     } else {
       desktopHiddenSince = null;
-      if (bodyClasses.contains("is-sheet-open") && time - lastThrottledRenderTime < 30) {
+      const sheetOpen = bodyClasses.contains("is-sheet-open");
+      if (lastRafTime) {
+        const rafDelta = time - lastRafTime;
+        if (rafDelta > 2 && rafDelta < 50) rafInterval += (rafDelta - rafInterval) * 0.1;
+      }
+      lastRafTime = time;
+      const minInterval = sheetOpen ? 30 : frameCapEnabled ? FRAME_CAP_INTERVAL - rafInterval * 0.5 : 0;
+      if (time - lastThrottledRenderTime < minInterval) {
         requestAnimationFrame(render);
         return;
       }
       lastThrottledRenderTime = time;
+      if (adaptive.enabled) updateAdaptiveResolution(time, sheetOpen);
     }
     const deltaTime = Math.min(0.05, (time - (render.previousTime || time)) / 1000);
     render.previousTime = time;
@@ -2964,8 +3034,11 @@ export function createRoomScene(container, projects = [], options = {}) {
       } else if (!showcasedTrophyName) {
         const targetX = -8.4 + pointer.x * 0.42;
         const targetY = 6.2 - pointer.y * 0.18;
-        camera.position.x += (targetX - camera.position.x) * 0.025;
-        camera.position.y += (targetY - camera.position.y) * 0.025;
+        // 0.025 par image à 60 i/s (comportement d'origine), ramené au temps réel : le mouvement garde
+        // la même durée quand la machine descend à 30 i/s ou que l'écran monte à 144 Hz.
+        const follow = 1 - Math.pow(1 - 0.025, deltaTime * 60);
+        camera.position.x += (targetX - camera.position.x) * follow;
+        camera.position.y += (targetY - camera.position.y) * follow;
         camera.lookAt(1.4, 1.7, -2.3);
       }
     }

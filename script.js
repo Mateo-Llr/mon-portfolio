@@ -167,6 +167,28 @@ projects[6].screenTheme = {
   titleGlow: "rgba(225, 59, 64, .3)"
 };
 
+projects.push({
+  title: "FPS<br>SHOOTER",
+  meta: "JEU EN LIGNE&nbsp;&nbsp; / &nbsp;&nbsp;FPS MULTIJOUEUR",
+  date: "JEU EN LIGNE",
+  description: "Un FPS en ligne en salons privés, chacun pour soi ou en équipes, avec plusieurs armes au choix.",
+  lead: "Un FPS dans le navigateur : on crée un salon, on partage le code, et la partie démarre rapidement.",
+  projectMeta: "<div class=\"sheet-tags\"><span>EN LIGNE</span><span>MULTIJOUEUR</span><span>FPS</span><span>ÉQUIPES</span></div>",
+  content: "<h3>Un salon, un code</h3><p>Un joueur crée un salon privé et partage son code : les autres le rejoignent et la partie se lance depuis le navigateur. De 2 à 16 joueurs.</p><h3>Des modes pour tous les goûts</h3><p>Combat classique, capture du drapeau, bombe à se passer au couteau ou couronne à garder : chacun pour soi ou par équipes.</p><h3>Un arsenal à choisir</h3><p>Fusil d'assaut, fusil à pompe ou sniper : l'hôte peut garder toutes les armes ou n'en autoriser qu'une seule. Le jeu se joue à la souris et au clavier, ou à la manette.</p><h3>Des règles réglables</h3><p>Avant de lancer la partie, l'hôte règle la durée, le nombre d'éliminations pour gagner, le temps de capture ou encore la taille de la zone.</p><h3>Jouer à FPS Shooter</h3><p><a class=\"project-external-link\" href=\"https://mateo-llr.github.io/FPS-Shooter/\" target=\"_blank\" rel=\"noopener noreferrer\">JOUER À FPS SHOOTER <span aria-hidden=\"true\">↗</span></a></p>"
+});
+projects[7].screenTheme = {
+  background: "#14191d",
+  grid: "rgba(255, 178, 46, .13)",
+  primary: "#fff1d6",
+  secondary: "#e2b974",
+  accent: "#ffb22e",
+  body: "#f4ecdc",
+  sectionBody: "#c4b9a3",
+  scanline: "#e8b04f",
+  vignette: "rgba(10, 8, 4, .52)",
+  titleGlow: "rgba(255, 178, 46, .3)"
+};
+
 const trophies = {
   "scratch-trophy": {
     title: "SCRATCH",
@@ -563,7 +585,7 @@ async function scheduleThreeSceneInitialization() {
     // Tout ce qui est indépendant démarre immédiatement et en parallèle des modèles :
     // les deux modules JS (téléchargement + analyse) et les images des titres.
     const modelCachePromise = import("./assets/datas/model-cache.js?v=alpha-cutout-2");
-    const roomModulePromise = import("./assets/datas/room.js?v=perf-2");
+    const roomModulePromise = import("./assets/datas/room.js?v=perf-3");
     roomModulePromise.catch(() => {}); // évite un "unhandled rejection" avant le await plus bas
     const imageAssets = projects.map((project) => project.gameTitleImage).filter(Boolean);
     const imagePromises = imageAssets.map((path) => new Promise((resolve) => {

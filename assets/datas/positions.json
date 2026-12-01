@@ -479,5 +479,14 @@
     },
     "rotationY": 0,
     "scale": 1.5
+  },
+  "cassette-8": {
+    "position": {
+      "x": 10.709,
+      "y": 1.72,
+      "z": -4.006
+    },
+    "rotationY": -75,
+    "scale": 0.96
   }
 }
